@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Flower — CSS Animation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ========================================
+       PIXEL FLOWER SCREENSAVER
+       Pure CSS — No JavaScript
+       
+       HOW PIXELS WORK:
+       Each .px div is one "pixel" in the flower.
+       --x and --y set its column and row on a grid.
+       Classes set the color: .stem, .leaf, .outline,
+       .petal-dark, .petal-mid, .petal-light, .highlight
+       
+       To EDIT the flower shape:
+       - Add a new <div class="px [color]" style="--x:COL; --y:ROW;">
+       - Remove any pixel div to erase it
+       - Change --x / --y to move it
+       Think of it like drawing on graph paper!
+       ======================================== -->
+
+  <div class="scene">
+
+    <!-- Grain / noise overlay for digital texture -->
+    <div class="grain"></div>
+
+    <div class="flower">
+
+      <!-- ====== STEM PIXELS (purple) ====== -->
+      <div class="px stem" style="--x:10; --y:21;"></div>
+      <div class="px stem" style="--x:10; --y:20;"></div>
+      <div class="px stem" style="--x:10; --y:19;"></div>
+      <div class="px stem" style="--x:10; --y:18;"></div>
+      <div class="px stem" style="--x:10; --y:17;"></div>
+      <div class="px stem" style="--x:10; --y:16;"></div>
+      <div class="px stem" style="--x:10; --y:15;"></div>
+
+      <!-- ====== LEFT LEAF (green-tinted purple) ====== -->
+      <div class="px leaf" style="--x:9;  --y:18;"></div>
+      <div class="px leaf" style="--x:8;  --y:17;"></div>
+      <div class="px leaf" style="--x:8;  --y:18;"></div>
+      <div class="px leaf" style="--x:7;  --y:17;"></div>
+
+      <!-- ====== RIGHT LEAF ====== -->
+      <div class="px leaf" style="--x:11; --y:19;"></div>
+      <div class="px leaf" style="--x:12; --y:18;"></div>
+      <div class="px leaf" style="--x:12; --y:19;"></div>
+      <div class="px leaf" style="--x:13; --y:18;"></div>
+
+      <!-- ====== FLOWER HEAD (animated bloom + shrink) ====== -->
+      <div class="flower-head">
+
+        <!-- OUTER PETAL TIPS (furthest reach — dark pink) -->
+        <div class="px petal-dark" style="--x:10; --y:7;"></div>
+        <div class="px petal-dark" style="--x:7;  --y:9;"></div>
+        <div class="px petal-dark" style="--x:6;  --y:10;"></div>
+        <div class="px petal-dark" style="--x:6;  --y:11;"></div>
+        <div class="px petal-dark" style="--x:7;  --y:12;"></div>
+        <div class="px petal-dark" style="--x:7;  --y:13;"></div>
+        <div class="px petal-dark" style="--x:13; --y:9;"></div>
+        <div class="px petal-dark" style="--x:14; --y:10;"></div>
+        <div class="px petal-dark" style="--x:14; --y:11;"></div>
+        <div class="px petal-dark" style="--x:13; --y:12;"></div>
+        <div class="px petal-dark" style="--x:13; --y:13;"></div>
+        <div class="px petal-dark" style="--x:10; --y:14;"></div>
+
+        <!-- OUTLINE RING (dark purple border of the bloom) -->
+        <div class="px outline" style="--x:9;  --y:8;"></div>
+        <div class="px outline" style="--x:10; --y:8;"></div>
+        <div class="px outline" style="--x:11; --y:8;"></div>
+        <div class="px outline" style="--x:8;  --y:9;"></div>
+        <div class="px outline" style="--x:12; --y:9;"></div>
+        <div class="px outline" style="--x:7;  --y:10;"></div>
+        <div class="px outline" style="--x:7;  --y:11;"></div>
+        <div class="px outline" style="--x:13; --y:10;"></div>
+        <div class="px outline" style="--x:13; --y:11;"></div>
+        <div class="px outline" style="--x:8;  --y:12;"></div>
+        <div class="px outline" style="--x:12; --y:12;"></div>
+        <div class="px outline" style="--x:9;  --y:13;"></div>
+        <div class="px outline" style="--x:10; --y:13;"></div>
+        <div class="px outline" style="--x:11; --y:13;"></div>
+        <div class="px outline" style="--x:8;  --y:13;"></div>
+        <div class="px outline" style="--x:12; --y:13;"></div>
+
+        <!-- PETAL MID (warm peach/pink fill) -->
+        <div class="px petal-mid" style="--x:9;  --y:9;"></div>
+        <div class="px petal-mid" style="--x:11; --y:9;"></div>
+        <div class="px petal-mid" style="--x:8;  --y:10;"></div>
+        <div class="px petal-mid" style="--x:8;  --y:11;"></div>
+        <div class="px petal-mid" style="--x:12; --y:10;"></div>
+        <div class="px petal-mid" style="--x:12; --y:11;"></div>
+        <div class="px petal-mid" style="--x:9;  --y:12;"></div>
+        <div class="px petal-mid" style="--x:11; --y:12;"></div>
+
+        <!-- PETAL LIGHT (bright orange-pink inner petals) -->
+        <div class="px petal-light" style="--x:10; --y:9;"></div>
+        <div class="px petal-light" style="--x:9;  --y:10;"></div>
+        <div class="px petal-light" style="--x:11; --y:10;"></div>
+        <div class="px petal-light" style="--x:9;  --y:11;"></div>
+        <div class="px petal-light" style="--x:11; --y:11;"></div>
+        <div class="px petal-light" style="--x:10; --y:12;"></div>
+
+        <!-- CENTER HIGHLIGHT (bright glowing core) -->
+        <div class="px highlight" style="--x:10; --y:10;"></div>
+        <div class="px highlight" style="--x:10; --y:11;"></div>
+
+      </div>
+      <!-- end .flower-head -->
+
+    </div>
+    <!-- end .flower -->
+
+  </div>
+  <!-- end .scene -->
+
+</body>
+</html>

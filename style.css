@@ -1,0 +1,442 @@
+/* ============================================================
+   PIXEL FLOWER SCREENSAVER — style.css
+   Pure CSS Animations + Responsive Design
+   No JavaScript
+
+   CUSTOMIZATION GUIDE:
+   --cell             → pixel size (try 8px–16px)
+   --bloom-duration   → how long the bloom takes
+   --shrink-duration  → how long the pixelated shrink takes
+   --glow-strength    → pixel glow intensity (px)
+   --grain-opacity    → grain texture visibility (0–0.3)
+   --shrink-steps     → number of discrete "jumps" in shrink
+   ============================================================ */
+
+
+/* ---- CUSTOM PROPERTIES ---- */
+:root {
+  /* Pixel grid size — change this to make pixels bigger/smaller */
+  --cell: 12px;
+
+  /* Animation timing */
+  --bloom-duration: 4s;
+  --shrink-duration: 3s;
+  --pause-duration: 2s;        /* pause at full bloom */
+  --stem-sway-duration: 6s;
+  --flicker-duration: 2.5s;
+
+  /* Visual tuning */
+  --glow-strength: 5px;
+  --grain-opacity: 0.07;
+  --shrink-steps: 8;           /* discrete jumps for pixelated shrink */
+
+  /* Flower colors — edit these to change palette */
+  --color-stem: #6b21a8;       /* purple */
+  --color-leaf: #7c3aed;       /* lighter purple */
+  --color-outline: #7e22ce;    /* dark violet border */
+  --color-petal-dark: #db2777;  /* deep pink */
+  --color-petal-mid: #f472b6;   /* warm pink */
+  --color-petal-light: #fb923c; /* orange-pink */
+  --color-highlight: #fde68a;   /* warm yellow center */
+
+  /* Background */
+  --bg: #0a0a0a;
+}
+
+
+/* ---- RESET ---- */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+
+/* ---- SCENE (full-screen black canvas) ---- */
+.scene {
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+
+/* ---- FLOWER CONTAINER ---- */
+/* 
+   The flower sits in a relative container.
+   All pixels inside are positioned absolutely 
+   using --x and --y grid coordinates.
+*/
+.flower {
+  position: relative;
+  width: calc(21 * var(--cell));   /* grid is ~21 columns wide */
+  height: calc(23 * var(--cell));  /* grid is ~23 rows tall */
+
+  /* ANIMATION 1: Gentle stem sway */
+  animation: stem-sway var(--stem-sway-duration) ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+
+/* ---- INDIVIDUAL PIXEL ---- */
+/* 
+   HOW POSITIONING WORKS:
+   Each pixel uses CSS variables --x and --y.
+   left = --x × cell size
+   top  = --y × cell size
+   So --x:10; --y:5 means column 10, row 5.
+   
+   To move a pixel, just change its --x or --y value.
+   To add a pixel, copy a line and change the coordinates.
+*/
+.px {
+  position: absolute;
+  width: var(--cell);
+  height: var(--cell);
+  left: calc(var(--x) * var(--cell));
+  top: calc(var(--y) * var(--cell));
+  border-radius: 2px;        /* slight rounding for softer look */
+}
+
+
+/* ---- COLOR CLASSES ---- */
+/* Edit these to change the flower's palette */
+
+.stem {
+  background-color: var(--color-stem);
+  box-shadow: 0 0 calc(var(--glow-strength) * 0.5) rgba(107, 33, 168, 0.4);
+}
+
+.leaf {
+  background-color: var(--color-leaf);
+  box-shadow: 0 0 calc(var(--glow-strength) * 0.5) rgba(124, 58, 237, 0.3);
+}
+
+.outline {
+  background-color: var(--color-outline);
+  box-shadow: 0 0 var(--glow-strength) rgba(126, 34, 206, 0.5);
+}
+
+.petal-dark {
+  background-color: var(--color-petal-dark);
+  box-shadow: 0 0 var(--glow-strength) rgba(219, 39, 119, 0.5);
+}
+
+.petal-mid {
+  background-color: var(--color-petal-mid);
+  box-shadow: 0 0 calc(var(--glow-strength) * 1.2) rgba(244, 114, 182, 0.5);
+}
+
+.petal-light {
+  background-color: var(--color-petal-light);
+  box-shadow: 0 0 calc(var(--glow-strength) * 1.5) rgba(251, 146, 60, 0.6);
+
+  /* ANIMATION 2: Petal flicker glow */
+  animation: petal-flicker var(--flicker-duration) ease-in-out infinite alternate;
+}
+
+.highlight {
+  background-color: var(--color-highlight);
+  box-shadow: 0 0 calc(var(--glow-strength) * 2) rgba(253, 230, 138, 0.8),
+              0 0 calc(var(--glow-strength) * 4) rgba(253, 230, 138, 0.3);
+
+  /* ANIMATION 3: Center glow pulse */
+  animation: center-pulse 3s ease-in-out infinite;
+}
+
+
+/* ---- FLOWER HEAD (bloom + shrink group) ---- */
+/* 
+   The flower-head wrapper is what blooms and shrinks.
+   It contains only the petal/outline pixels.
+   The stem and leaves stay static.
+*/
+.flower-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  /* 
+     ANIMATION 4: Bloom + Pixelated Shrink
+     
+     HOW THE PIXELATED SHRINK WORKS:
+     The animation has 3 phases:
+     1. Bloom (0%–35%): smooth scale from 0.85 → 1.1 using ease-in-out
+     2. Hold (35%–55%): stays at full size
+     3. Shrink (55%–85%): scales down using steps() timing
+        → steps() makes it jump in discrete sizes
+        → this creates the "pixelated" / retro feel
+     4. Pause (85%–100%): stays small before looping
+     
+     The total animation is split using a single keyframe,
+     but the timing-function switches to steps() for the 
+     shrink portion using a separate wrapper technique.
+     
+     Since CSS can't change timing-function mid-animation,
+     we use a combined keyframe that approximates the effect.
+  */
+  animation: bloom-and-shrink 10s infinite;
+  animation-timing-function: linear;
+  transform-origin: center 60%;  /* pivot near stem connection */
+}
+
+
+/* ============================================================
+   KEYFRAME ANIMATIONS
+   ============================================================ */
+
+/* 
+   ANIMATION 1: Stem Sway
+   Gentle left-right rocking of the entire flower.
+   Type: rotation
+*/
+@keyframes stem-sway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(1.5deg);
+  }
+  75% {
+    transform: rotate(-1.5deg);
+  }
+}
+
+
+/* 
+   ANIMATION 2: Petal Flicker
+   Subtle brightness variation on inner petals.
+   Type: opacity shift
+   Creates a "digital halftone" breathing effect.
+*/
+@keyframes petal-flicker {
+  0% {
+    opacity: 0.85;
+    box-shadow: 0 0 calc(var(--glow-strength) * 1.5) rgba(251, 146, 60, 0.5);
+  }
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 calc(var(--glow-strength) * 2) rgba(251, 146, 60, 0.8);
+  }
+}
+
+
+/* 
+   ANIMATION 3: Center Pulse
+   The highlight pixels glow brighter and dimmer.
+   Type: box-shadow intensity pulse
+*/
+@keyframes center-pulse {
+  0%, 100% {
+    box-shadow: 0 0 calc(var(--glow-strength) * 2) rgba(253, 230, 138, 0.6),
+                0 0 calc(var(--glow-strength) * 4) rgba(253, 230, 138, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 calc(var(--glow-strength) * 3) rgba(253, 230, 138, 1),
+                0 0 calc(var(--glow-strength) * 6) rgba(253, 230, 138, 0.5);
+  }
+}
+
+
+/* 
+   ANIMATION 4: Bloom + Pixelated Shrink
+   
+   The flower head scales up (bloom), holds, then 
+   shrinks back down in stepped jumps.
+   
+   The "steps" feel is created by using very tight keyframe
+   percentages that jump between sizes — this simulates 
+   steps() within a linear animation.
+*/
+@keyframes bloom-and-shrink {
+  /* --- BLOOM PHASE (smooth growth) --- */
+  0%   { transform: scale(0.3);  opacity: 0.3; }
+  5%   { transform: scale(0.5);  opacity: 0.5; }
+  10%  { transform: scale(0.7);  opacity: 0.7; }
+  18%  { transform: scale(0.9);  opacity: 0.9; }
+  25%  { transform: scale(1.0);  opacity: 1.0; }
+  30%  { transform: scale(1.05); opacity: 1.0; }
+  35%  { transform: scale(1.08); opacity: 1.0; }
+
+  /* --- HOLD at full bloom --- */
+  36%  { transform: scale(1.08); opacity: 1.0; }
+  55%  { transform: scale(1.08); opacity: 1.0; }
+
+  /* --- PIXELATED SHRINK (discrete jumps) --- */
+  /* Each step is a sudden jump, not a gradual tween */
+  56%  { transform: scale(1.08); opacity: 1.0; }
+  57%  { transform: scale(0.97); opacity: 0.95; }
+
+  62%  { transform: scale(0.97); opacity: 0.95; }
+  63%  { transform: scale(0.85); opacity: 0.9; }
+
+  68%  { transform: scale(0.85); opacity: 0.9; }
+  69%  { transform: scale(0.72); opacity: 0.8; }
+
+  74%  { transform: scale(0.72); opacity: 0.8; }
+  75%  { transform: scale(0.58); opacity: 0.65; }
+
+  79%  { transform: scale(0.58); opacity: 0.65; }
+  80%  { transform: scale(0.42); opacity: 0.45; }
+
+  84%  { transform: scale(0.42); opacity: 0.45; }
+  85%  { transform: scale(0.3);  opacity: 0.3; }
+
+  /* --- PAUSE before restart --- */
+  86%  { transform: scale(0.3);  opacity: 0.3; }
+  100% { transform: scale(0.3);  opacity: 0.3; }
+}
+
+
+/* ============================================================
+   GRAIN / NOISE TEXTURE OVERLAY
+   Simulates analog film grain using repeating CSS gradients.
+   ============================================================ */
+.grain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: screen;
+
+  background:
+    repeating-radial-gradient(
+      circle at 20% 35%,
+      transparent 0px, rgba(255,255,255,0.15) 1px,
+      transparent 2px, transparent 4px
+    ),
+    repeating-radial-gradient(
+      circle at 70% 25%,
+      transparent 0px, rgba(200,200,200,0.12) 1px,
+      transparent 2px, transparent 5px
+    ),
+    repeating-radial-gradient(
+      circle at 45% 75%,
+      transparent 0px, rgba(220,220,220,0.1) 1px,
+      transparent 2px, transparent 3px
+    );
+  background-size: 97px 89px, 83px 113px, 71px 67px;
+
+  /* Subtle grain flicker */
+  animation: grain-flicker 0.6s steps(3) infinite;
+}
+
+@keyframes grain-flicker {
+  0%   { background-position: 0 0, 0 0, 0 0; }
+  33%  { background-position: -15px -12px, 10px -20px, -5px 14px; }
+  66%  { background-position: 8px 18px, -12px 5px, 16px -9px; }
+}
+
+
+/* ============================================================
+   ACCESSIBILITY: prefers-reduced-motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .flower,
+  .flower-head,
+  .highlight,
+  .petal-light,
+  .grain {
+    animation: none;
+  }
+  .flower-head {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+
+/* ============================================================
+   RESPONSIVE STATE 1: Small Mobile (max-width: 480px)
+   iPhone SE and small phones
+   – Smaller pixels, reduced glow, tighter layout
+   ============================================================ */
+@media (max-width: 480px) {
+  :root {
+    --cell: 8px;
+    --glow-strength: 3px;
+    --grain-opacity: 0.05;
+  }
+
+  .flower {
+    transform-origin: bottom center;
+  }
+
+  /* Slightly faster on mobile for engagement */
+  .flower-head {
+    animation-duration: 8s;
+  }
+}
+
+
+/* ============================================================
+   RESPONSIVE STATE 2: Large Mobile (481px – 767px)
+   Standard phones, landscape small phones
+   ============================================================ */
+@media (min-width: 481px) and (max-width: 767px) {
+  :root {
+    --cell: 10px;
+    --glow-strength: 4px;
+    --grain-opacity: 0.06;
+  }
+
+  .flower-head {
+    animation-duration: 9s;
+  }
+}
+
+
+/* ============================================================
+   RESPONSIVE STATE 3: Tablet (768px – 1023px)
+   iPad and similar
+   ============================================================ */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --cell: 11px;
+    --glow-strength: 5px;
+    --grain-opacity: 0.07;
+  }
+}
+
+
+/* ============================================================
+   RESPONSIVE STATE 4: Laptop / Desktop (min-width: 1024px)
+   Full-size experience
+   ============================================================ */
+@media (min-width: 1024px) {
+  :root {
+    --cell: 14px;
+    --glow-strength: 6px;
+    --grain-opacity: 0.08;
+  }
+
+  /* Slower, more meditative on large screens */
+  .flower-head {
+    animation-duration: 12s;
+  }
+
+  .flower {
+    animation-duration: 8s;
+  }
+}
+
+
+/* ============================================================
+   BONUS: Very large screens (min-width: 1600px)
+   ============================================================ */
+@media (min-width: 1600px) {
+  :root {
+    --cell: 18px;
+    --glow-strength: 8px;
+  }
+}
